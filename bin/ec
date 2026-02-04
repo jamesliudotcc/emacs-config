@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+EMACSCLIENT_BIN="${EMACSCLIENT_BIN:-emacsclient}"
+EMACS_BIN="${EMACS_BIN:-emacs}"
+
+if ! "${EMACSCLIENT_BIN}" -e "(progn t)" >/dev/null 2>&1; then
+  "${EMACS_BIN}" --daemon >/dev/null 2>&1 || true
+  for _ in {1..80}; do
+    if "${EMACSCLIENT_BIN}" -e "(progn t)" >/dev/null 2>&1; then
+      break
+    fi
+    sleep 0.05
+  done
+fi
+
+exec "${EMACSCLIENT_BIN}" -c -n "$@"
